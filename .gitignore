@@ -1,0 +1,10 @@
+testing_zone
+__pycache__/
+.venv/
+.env
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.log
+.idea/
+.vscode/
