@@ -13,6 +13,9 @@ database_url = URL.create(drivername="postgresql+psycopg",
                           port=5432, 
                           database=settings.postgres_db, )
 
+class Base(DeclarativeBase):
+    pass
+
 engine = create_engine(database_url, 
                        pool_pre_ping=True, )
 
