@@ -1,11 +1,13 @@
-
 from datetime import datetime
 from decimal import Decimal
 from enum import Enum
-from sqlalchemy import DateTime, Enum as SQLAlchemyEnum, Numeric, String, Text, ForeignKey
-from sqlalchemy.orm import Mapped, mapped_column
+
+from sqlalchemy import CheckConstraint, DateTime, Enum as SQLAlchemyEnum, ForeignKey, Numeric, Text
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.sql import func
-from app.core.database import Base
+
+from app.core.database import Base, enum_values
+from app.modules.accounts.models import Account
 
 
 class TransactionType(str, Enum):
@@ -17,10 +19,26 @@ class TransactionType(str, Enum):
 class Transaction(Base):
     __tablename__ = "transactions"
 
+    __table_args__ = (
+        CheckConstraint(
+            "amount > 0",
+            name="transaction_amount_positive",
+        ),
+    )
+
+    __mapper_args__ = {
+        "polymorphic_on": "type",
+        "polymorphic_abstract": True,
+    }
+
     id: Mapped[int] = mapped_column(primary_key=True)
 
     type: Mapped[TransactionType] = mapped_column(
-        SQLAlchemyEnum(TransactionType, name="transaction_type"),
+        SQLAlchemyEnum(
+            TransactionType,
+            name="transaction_type",
+            values_callable=enum_values,
+        ),
         nullable=False,
     )
 
@@ -41,48 +59,80 @@ class Transaction(Base):
     )
 
 
-class Deposit(Base):
+class Deposit(Transaction):
     __tablename__ = "deposits"
 
+    __mapper_args__ = {
+        "polymorphic_identity": TransactionType.DEPOSIT,
+    }
+
     transaction_id: Mapped[int] = mapped_column(
-        ForeignKey("transactions.id"),
+        ForeignKey("transactions.id", ondelete="CASCADE"),
         primary_key=True,
     )
 
     account_id: Mapped[int] = mapped_column(
         ForeignKey("accounts.id"),
         nullable=False,
+        index=True,
     )
 
+    account: Mapped["Account"] = relationship(foreign_keys=[account_id])
 
-class Withdrawal(Base):
+
+class Withdrawal(Transaction):
     __tablename__ = "withdrawals"
 
+    __mapper_args__ = {
+        "polymorphic_identity": TransactionType.WITHDRAWAL,
+    }
+
     transaction_id: Mapped[int] = mapped_column(
-        ForeignKey("transactions.id"),
+        ForeignKey("transactions.id", ondelete="CASCADE"),
         primary_key=True,
     )
 
     account_id: Mapped[int] = mapped_column(
         ForeignKey("accounts.id"),
         nullable=False,
+        index=True,
     )
 
+    account: Mapped["Account"] = relationship(foreign_keys=[account_id])
 
-class Transfer(Base):
+
+class Transfer(Transaction):
     __tablename__ = "transfers"
 
+    __mapper_args__ = {
+        "polymorphic_identity": TransactionType.TRANSFER,
+    }
+
+    __table_args__ = (
+        CheckConstraint(
+            "source_account_id != destination_account_id",
+            name="transfer_accounts_must_differ",
+        ),
+    )
+
     transaction_id: Mapped[int] = mapped_column(
-        ForeignKey("transactions.id"),
+        ForeignKey("transactions.id", ondelete="CASCADE"),
         primary_key=True,
     )
 
     source_account_id: Mapped[int] = mapped_column(
         ForeignKey("accounts.id"),
         nullable=False,
+        index=True,
     )
 
     destination_account_id: Mapped[int] = mapped_column(
         ForeignKey("accounts.id"),
         nullable=False,
+        index=True,
+    )
+
+    source_account: Mapped["Account"] = relationship(foreign_keys=[source_account_id])
+    destination_account: Mapped["Account"] = relationship(
+        foreign_keys=[destination_account_id]
     )

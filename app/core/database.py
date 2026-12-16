@@ -1,5 +1,5 @@
-
 from collections.abc import Generator
+from enum import Enum
 
 from sqlalchemy import URL, create_engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
@@ -13,9 +13,6 @@ database_url = URL.create(drivername="postgresql+psycopg",
                           port=5432, 
                           database=settings.postgres_db, )
 
-class Base(DeclarativeBase):
-    pass
-
 engine = create_engine(database_url, 
                        pool_pre_ping=True, )
 
@@ -28,6 +25,11 @@ SessionLocal = sessionmaker(bind=engine,
 # Base class for ORM models
 class Base(DeclarativeBase):
     pass
+
+
+def enum_values(enum_cls: type[Enum]) -> list[str]:
+    """Return enum value strings so SQLAlchemy enums match server_default values."""
+    return [str(member.value) for member in enum_cls]
 
 
 # Database dependency
