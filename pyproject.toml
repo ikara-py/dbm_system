@@ -10,6 +10,7 @@ dependencies = [
     "psycopg[binary]",
     "pydantic-settings",
     "alembic",
+    "email-validator>=2.4.0",
 ]
 
 [dependency-groups]

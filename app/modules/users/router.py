@@ -1,0 +1,74 @@
+
+from fastapi import APIRouter, Depends, status
+from sqlalchemy.orm import Session
+
+from app.core.database import get_db
+from app.modules.users.schemas import UserCreate, UserResponse, UserUpdate
+from app.modules.users.service_impl import UserServiceImpl
+
+router = APIRouter(
+    prefix="/users",
+    tags=["Users"],
+)
+
+
+@router.post(
+    "",
+    response_model=UserResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+
+
+def create_user(
+    user_data: UserCreate,
+    db: Session = Depends(get_db),
+):
+    service = UserServiceImpl(db)
+    return service.create_user(user_data)
+
+
+@router.get(
+    "/{user_id}",
+    response_model=UserResponse,
+)
+
+
+def get_user(
+    user_id: int,
+    db: Session = Depends(get_db),
+):
+    service = UserServiceImpl(db)
+    return service.get_user(user_id)
+
+
+@router.get(
+    "",
+    response_model=list[UserResponse],
+)
+
+
+def get_all_users(
+    db: Session = Depends(get_db),
+):
+    service = UserServiceImpl(db)
+    return service.get_all_users()
+
+@router.put("/{user_id}", response_model=UserResponse)
+def update_user(
+    user_id: int,
+    user_data: UserUpdate,
+    db: Session = Depends(get_db),
+):
+    service = UserServiceImpl(db)
+    return service.update_user(user_id, user_data)
+
+
+@router.patch("/{user_id}/block", response_model=UserResponse)
+def block_user(user_id: int, db: Session = Depends(get_db)):
+    service = UserServiceImpl(db)
+    return service.block_user(user_id)
+
+@router.patch("/{user_id}/unblock", response_model=UserResponse)
+def unblock_user(user_id: int, db: Session = Depends(get_db)):
+    service = UserServiceImpl(db)
+    return service.unblock_user(user_id)
