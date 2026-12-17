@@ -13,6 +13,7 @@ from app.core.database import Base, database_url
 from app.modules.users.models import Assignment, Role, User
 from app.modules.accounts.models import Account
 from app.modules.transactions.models import Deposit, Transaction, Transfer, Withdrawal
+from app.modules.audit.models import AuditLog
 
 config.set_main_option(
     "sqlalchemy.url",
