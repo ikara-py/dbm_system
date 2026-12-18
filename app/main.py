@@ -76,3 +76,13 @@ def database_health_check(db: Session = Depends(get_db)):
 
     return {"database": "connected"}
 
+
+'''
+- 200 OK: The request succeeded.
+- 201 Created: A resource was successfully created.
+- 204 No Content: The request succeeded, but there's no response body.
+- 400 Bad Request: The request is invalid.
+- 404 Not Found: The requested resource doesn't exist.
+- 422 Unprocessable Entity: The request data failed validation.
+- 500 Internal Server Error: Something unexpected happened on the server.
+'''
