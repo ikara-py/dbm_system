@@ -15,7 +15,7 @@ class UserService(ABC):
         pass
 
     @abstractmethod
-    def get_all_users(self) -> list[UserResponse]:
+    def get_all_users(self, skip: int = 0, limit: int = 10) -> list[UserResponse]:
         pass
 
     @abstractmethod

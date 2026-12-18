@@ -10,3 +10,7 @@ class ResourceNotFoundException(DBMSException):
 
 class DuplicateResourceException(DBMSException):
     pass
+
+
+class BusinessRuleViolationException(DBMSException):
+    pass

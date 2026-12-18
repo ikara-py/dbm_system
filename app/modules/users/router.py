@@ -1,11 +1,10 @@
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, status, Query
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.modules.users.schemas import UserCreate, UserResponse, UserUpdate
 from app.modules.users.service_impl import UserServiceImpl
-
 router = APIRouter(
     prefix="/users",
     tags=["Users"],
@@ -41,17 +40,15 @@ def get_user(
     return service.get_user(user_id)
 
 
-@router.get(
-    "",
-    response_model=list[UserResponse],
-)
-
-
+@router.get("", response_model=list[UserResponse])
 def get_all_users(
+    skip: int = Query(default=0, ge=0),
+    limit: int = Query(default=10, ge=1, le=100),
     db: Session = Depends(get_db),
 ):
     service = UserServiceImpl(db)
-    return service.get_all_users()
+    return service.get_all_users(skip=skip, limit=limit)
+
 
 @router.put("/{user_id}", response_model=UserResponse)
 def update_user(

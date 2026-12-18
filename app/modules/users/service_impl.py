@@ -47,9 +47,8 @@ class UserServiceImpl(UserService):
 
         return user_to_response(user)
 
-    def get_all_users(self) -> list[UserResponse]:
-        users = self.repository.get_all()
-
+    def get_all_users(self, skip: int = 0, limit: int = 10) -> list[UserResponse]:
+        users = self.repository.get_all(skip=skip, limit=limit)
         return [user_to_response(user) for user in users]
 
     def update_user(self, user_id: int, user_data: UserUpdate) -> UserResponse:

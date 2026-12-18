@@ -2,7 +2,6 @@
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from app.modules.users.models import Role, User, UserStatus
-from app.modules.users.models import User
 
 
 class UserRepository:
@@ -29,8 +28,8 @@ class UserRepository:
         statement = select(User).where(User.email == email)
         return self.db.scalar(statement)
 
-    def get_all(self) -> list[User]:
-        statement = select(User)
+    def get_all(self, skip: int = 0, limit: int = 10) -> list[User]:
+        statement = select(User).order_by(User.id).offset(skip).limit(limit)
         return list(self.db.scalars(statement).all())
 
     def get_role_by_id(self, role_id: int) -> Role | None:
