@@ -5,6 +5,8 @@ from app.modules.users.schemas import UserCreate, UserResponse, UserUpdate
 from app.modules.users.mapper import user_to_response
 from app.modules.users.service import UserService
 from app.core.exceptions import ResourceNotFoundException, DuplicateResourceException
+from app.core.security import hash_password
+
 class UserServiceImpl(UserService):
 
     def __init__(self, db: Session):
@@ -13,22 +15,22 @@ class UserServiceImpl(UserService):
 
     def create_user(self, user_data: UserCreate) -> UserResponse:
         try:
-            '''Check whether the email is already used.'''
             existing_user = self.repository.get_by_email(user_data.email)
 
             if existing_user:
                 raise DuplicateResourceException("Email already exists")
 
-            '''Check whether the selected role exists.'''
             role = self.repository.get_role_by_id(user_data.role_id)
 
             if not role:
                 raise ResourceNotFoundException("Role does not exist")
 
-            '''Create the SQLAlchemy entity.'''
-            user = User(**user_data.model_dump())
+            user_data_dict = user_data.model_dump(exclude={"password"})
 
-            '''Save the user.'''
+            user_data_dict["password_hash"] = hash_password(user_data.password)
+
+            user = User(**user_data_dict)
+
             user = self.repository.create(user)
 
             self.db.commit()
@@ -38,7 +40,7 @@ class UserServiceImpl(UserService):
         except Exception:
             self.db.rollback()
             raise
-
+        
     def get_user(self, user_id: int) -> UserResponse:
         user = self.repository.get_by_id(user_id)
 

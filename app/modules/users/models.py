@@ -67,6 +67,11 @@ class User(Base):
         nullable=False,
     )
 
+    password_hash:Mapped[str | None]= mapped_column(
+        String(255), 
+        nullable=True
+    )
+
     role_id: Mapped[int] = mapped_column(
         ForeignKey("roles.id"),
         nullable=False,
