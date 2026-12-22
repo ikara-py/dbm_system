@@ -14,3 +14,15 @@ class DuplicateResourceException(DBMSException):
 
 class BusinessRuleViolationException(DBMSException):
     pass
+
+
+class InvalidCredentialsException(DBMSException):
+    pass
+
+
+class AuthenticationException(DBMSException):
+    pass
+
+
+class AuthorizationException(DBMSException):
+    pass
