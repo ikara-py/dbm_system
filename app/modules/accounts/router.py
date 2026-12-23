@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.exceptions import AuthorizationException
-from app.modules.accounts.schemas import AccountCreate, AccountResponse, AccountStatusUpdate 
+from app.modules.accounts.schemas import AccountCreate, AccountResponse, AccountStatusUpdate, AccountBalanceResponse
 from app.modules.accounts.service_impl import AccountServiceImpl
 from app.modules.auth.permissions import require_roles
 from app.modules.users.models import User, RoleName
@@ -92,3 +92,16 @@ def update_account_status(
 ):
     service = AccountServiceImpl(db)
     return service.update_account_status(account_id, status_data)
+
+
+@router.get(
+    "/{account_id}/balance",
+    response_model=AccountBalanceResponse,
+)
+def get_account_balance(
+    account_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles(RoleName.CLIENT)),
+):
+    service = AccountServiceImpl(db)
+    return service.get_account_balance(account_id, current_user.id)

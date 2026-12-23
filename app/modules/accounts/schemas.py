@@ -26,3 +26,8 @@ class AccountResponse(BaseModel):
     user_id: int
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class AccountBalanceResponse(BaseModel):
+    account_id: int
+    balance: Decimal

@@ -4,18 +4,10 @@ from decimal import Decimal
 
 from sqlalchemy.orm import Session
 
-from app.core.exceptions import (
-    ResourceNotFoundException,
-    DuplicateResourceException,
-    BusinessRuleViolationException,
-)
+from app.core.exceptions import ResourceNotFoundException, DuplicateResourceException, BusinessRuleViolationException, AuthorizationException
 from app.modules.accounts.models import Account, AccountStatus
 from app.modules.accounts.repository import AccountRepository
-from app.modules.accounts.schemas import (
-    AccountCreate,
-    AccountResponse,
-    AccountStatusUpdate,
-)
+from app.modules.accounts.schemas import AccountCreate, AccountResponse, AccountStatusUpdate, AccountBalanceResponse
 from app.modules.accounts.service import AccountService
 from app.modules.users.models import User, RoleName, UserStatus
 
@@ -62,7 +54,6 @@ class AccountServiceImpl(AccountService):
             )
 
             account = self.repository.create(account)
-
             self.db.commit()
 
             return AccountResponse.model_validate(account)
@@ -124,7 +115,6 @@ class AccountServiceImpl(AccountService):
                 )
 
             account.status = status_data.status
-
             account = self.repository.update(account)
 
             self.db.commit()
@@ -134,3 +124,23 @@ class AccountServiceImpl(AccountService):
         except Exception:
             self.db.rollback()
             raise
+
+    def get_account_balance(
+        self,
+        account_id: int,
+        client_id: int,
+    ) -> AccountBalanceResponse:
+        account = self.repository.get_by_id(account_id)
+
+        if not account:
+            raise ResourceNotFoundException("Account not found")
+
+        if account.user_id != client_id:
+            raise AuthorizationException(
+                "You can only check the balance of your own accounts"
+            )
+
+        return AccountBalanceResponse(
+            account_id=account.id,
+            balance=account.balance,
+        )
