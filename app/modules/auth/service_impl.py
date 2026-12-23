@@ -1,12 +1,7 @@
 from sqlalchemy.orm import Session
-
+import jwt
 from app.modules.auth.service import AuthService
-from app.modules.auth.schemas import (
-    LoginRequest,
-    TokenResponse,
-    RefreshRequest,
-    AccessTokenResponse,
-)
+from app.modules.auth.schemas import LoginRequest, TokenResponse, RefreshRequest, AccessTokenResponse
 from app.modules.users.repository import UserRepository
 from app.modules.users.models import UserStatus
 from app.core.security import (
@@ -59,9 +54,8 @@ class AuthServiceImpl(AuthService):
 
         except AuthenticationException:
             raise
-        except Exception:
+        except (jwt.InvalidTokenError, KeyError, ValueError, TypeError):
             raise AuthenticationException("Invalid or expired refresh token")
-
         user = self.user_repository.get_by_id(user_id)
 
         if not user:

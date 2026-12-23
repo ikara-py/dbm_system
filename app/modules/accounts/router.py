@@ -3,12 +3,11 @@ from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.modules.accounts.schemas import (
-    AccountCreate,
-    AccountResponse,
-    AccountStatusUpdate,
-)
+from app.core.exceptions import AuthorizationException
+from app.modules.accounts.schemas import AccountCreate, AccountResponse, AccountStatusUpdate 
 from app.modules.accounts.service_impl import AccountServiceImpl
+from app.modules.auth.permissions import require_roles
+from app.modules.users.models import User, RoleName
 
 
 router = APIRouter(
@@ -21,6 +20,7 @@ router = APIRouter(
     "",
     response_model=AccountResponse,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_roles(RoleName.MANAGER))],
 )
 def create_account(
     account_data: AccountCreate,
@@ -30,7 +30,11 @@ def create_account(
     return service.create_account(account_data)
 
 
-@router.get("/{account_id}", response_model=AccountResponse)
+@router.get(
+    "/{account_id}",
+    response_model=AccountResponse,
+    dependencies=[Depends(require_roles(RoleName.MANAGER))],
+)
 def get_account(
     account_id: int,
     db: Session = Depends(get_db),
@@ -39,7 +43,11 @@ def get_account(
     return service.get_account(account_id)
 
 
-@router.get("", response_model=list[AccountResponse])
+@router.get(
+    "",
+    response_model=list[AccountResponse],
+    dependencies=[Depends(require_roles(RoleName.MANAGER))],
+)
 def get_all_accounts(
     skip: int = Query(default=0, ge=0),
     limit: int = Query(default=10, ge=1, le=100),
@@ -56,7 +64,18 @@ def get_all_accounts(
 def get_user_accounts(
     user_id: int,
     db: Session = Depends(get_db),
+    current_user: User = Depends(
+        require_roles(RoleName.CLIENT, RoleName.MANAGER)
+    ),
 ):
+    if (
+        current_user.role.name == RoleName.CLIENT
+        and current_user.id != user_id
+    ):
+        raise AuthorizationException(
+            "You can only access your own accounts"
+        )
+
     service = AccountServiceImpl(db)
     return service.get_user_accounts(user_id)
 
@@ -64,6 +83,7 @@ def get_user_accounts(
 @router.patch(
     "/{account_id}/status",
     response_model=AccountResponse,
+    dependencies=[Depends(require_roles(RoleName.MANAGER))],
 )
 def update_account_status(
     account_id: int,

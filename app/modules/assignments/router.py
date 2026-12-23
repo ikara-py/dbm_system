@@ -5,11 +5,14 @@ from app.core.database import get_db
 from app.modules.assignments.schemas import AssignmentCreate, AssignmentResponse
 from app.modules.assignments.service_impl import AssignmentServiceImpl
 
+from app.modules.auth.permissions import require_roles
+from app.modules.users.models import RoleName
+
 router = APIRouter(
     prefix="/assignments",
     tags=["Assignments"],
+    dependencies=[Depends(require_roles(RoleName.ADMIN))],
 )
-
 
 @router.post("", response_model=AssignmentResponse, status_code=status.HTTP_201_CREATED)
 def assign_client(

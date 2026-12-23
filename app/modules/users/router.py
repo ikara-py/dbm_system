@@ -5,9 +5,14 @@ from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.modules.users.schemas import UserCreate, UserResponse, UserUpdate
 from app.modules.users.service_impl import UserServiceImpl
+
+from app.modules.auth.permissions import require_roles
+from app.modules.users.models import RoleName
+
 router = APIRouter(
     prefix="/users",
     tags=["Users"],
+    dependencies=[Depends(require_roles(RoleName.ADMIN))],
 )
 
 
