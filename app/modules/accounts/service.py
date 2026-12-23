@@ -1,11 +1,7 @@
 
 from abc import ABC, abstractmethod
 
-from app.modules.accounts.schemas import (
-    AccountCreate,
-    AccountResponse,
-    AccountStatusUpdate,
-)
+from app.modules.accounts.schemas import AccountCreate, AccountResponse, AccountStatusUpdate, AccountBalanceResponse
 
 
 class AccountService(ABC):
@@ -19,7 +15,9 @@ class AccountService(ABC):
         pass
 
     @abstractmethod
-    def get_all_accounts(self, skip: int = 0, limit: int = 10) -> list[AccountResponse]:
+    def get_all_accounts(
+        self, skip: int = 0, limit: int = 10
+    ) -> list[AccountResponse]:
         pass
 
     @abstractmethod
@@ -32,4 +30,10 @@ class AccountService(ABC):
         account_id: int,
         status_data: AccountStatusUpdate,
     ) -> AccountResponse:
+        pass
+
+    @abstractmethod
+    def get_account_balance(
+        self, account_id: int, client_id: int
+    ) -> AccountBalanceResponse:
         pass

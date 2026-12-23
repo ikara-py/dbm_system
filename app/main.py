@@ -12,6 +12,7 @@ from app.modules.users.models import Role, User, Assignment
 from app.modules.accounts.models import Account
 from app.modules.transactions.models import Transaction, Deposit, Withdrawal, Transfer
 from app.modules.audit.models import AuditLog
+from app.modules.transactions.router import router as transactions_router
 
 app = FastAPI(
     title="Digital Banking Management System",
@@ -23,6 +24,7 @@ app.include_router(users_router)
 app.include_router(assignments_router)
 app.include_router(accounts_router)
 app.include_router(auth_router)
+app.include_router(transactions_router)
 
 @app.exception_handler(ResourceNotFoundException)
 async def resource_not_found_handler(
