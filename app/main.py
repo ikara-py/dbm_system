@@ -105,16 +105,16 @@ async def authorization_exception_handler(
     )
 
 
-@app.get("/health", tags=["Health"])
-def health_check():
-    return {"status": "ok"}
+# @app.get("/health", tags=["Health"])
+# def health_check():
+#     return {"status": "ok"}
 
 
-@app.get("/health/database", tags=["Health"])
-def database_health_check(db: Session = Depends(get_db)):
-    db.execute(text("SELECT 1"))
+# @app.get("/health/database", tags=["Health"])
+# def database_health_check(db: Session = Depends(get_db)):
+#     db.execute(text("SELECT 1"))
 
-    return {"database": "connected"}
+#     return {"database": "connected"}
 
 
 '''
